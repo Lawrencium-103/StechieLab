@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stechie Lab | Elite Research & Data Intelligence</title>
+
+    <!-- ASSETS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <!-- CONFIGURATION -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', 'sans-serif'],
+                        mono: ['"Space Grotesk"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#3B82F6',    
+                            cyan: '#06B6D4',    
+                            purple: '#A855F7',
+                            dark: '#020617',
+                            card: '#0F172A'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #020617; color: #E2E8F0; }
+        
+        /* Tech Grid Background */
+        .bg-grid-pattern {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+        }
+
+        /* Glass Nav */
+        .glass-nav {
+            background: rgba(2, 6, 23, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        
+        /* WhatsApp Pulse */
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+        .wa-pulse { animation: pulse-green 2s infinite; }
+        
+        /* Utility for Visibility */
+        .visible-force { opacity: 1 !important; visibility: visible !important; }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-blue selection:text-white">
+
+    <!-- NAVIGATION -->
+    <nav class="fixed w-full z-50 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+            <div class="font-mono font-bold text-2xl tracking-tight cursor-pointer flex items-center gap-2 text-white" onclick="router('home')">
+                <div class="w-3 h-3 bg-brand-blue rounded-full"></div>
+                STECHIE<span class="text-brand-blue">LAB.</span>
+            </div>
+            
+            <div class="hidden md:flex gap-8 text-sm font-medium text-zinc-400">
+                <button onclick="router('home')" class="hover:text-white transition-colors">Home</button>
+                <button onclick="router('research')" class="hover:text-white transition-colors">Research</button>
+                <button onclick="router('business')" class="hover:text-white transition-colors">Business Analysis & Analytics</button>
+                <button onclick="router('data')" class="hover:text-white transition-colors">Data Analysis</button>
+                <button onclick="router('job')" class="hover:text-white transition-colors">Career Document</button>
+            </div>
+
+            <button onclick="scrollToForm()" class="hidden md:block bg-white text-black px-6 py-2 rounded font-bold text-sm hover:bg-zinc-200 transition-all">
+                Get Started
+            </button>
+            <button class="md:hidden text-2xl text-white"><i class="ph ph-list"></i></button>
+        </div>
+    </nav>
+
+    <!-- APP CONTAINER -->
+    <main id="app-root" class="pt-20 min-h-screen"></main>
+
+    <!-- WHATSAPP BUTTON -->
+    <a href="https://wa.link/71cwna" target="_blank" class="fixed bottom-8 right-8 bg-[#25D366] text-white w-16 h-16 rounded-full flex items-center justify-center text-3xl z-50 wa-pulse hover:scale-110 transition-transform cursor-pointer shadow-2xl">
+        <i class="ph-fill ph-whatsapp-logo"></i>
+    </a>
+
+    <!-- FOOTER -->
+    <footer class="bg-black border-t border-zinc-800 py-20 text-sm text-zinc-500">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-4 gap-12">
+            <div class="col-span-2">
+                <div class="font-mono font-bold text-2xl text-white mb-4">STECHIE<span class="text-brand-blue">LAB.</span></div>
+                <p class="max-w-sm mb-8 leading-relaxed">
+                    Decoding data, empowering research. The bridge between academic theory and high-end industry application.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="text-white hover:text-brand-blue"><i class="ph-fill ph-linkedin-logo text-xl"></i></a>
+                    <a href="#" class="text-white hover:text-brand-blue"><i class="ph-fill ph-twitter-logo text-xl"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-6 uppercase tracking-widest text-xs">Services</h4>
+                <ul class="space-y-3">
+                    <li><button onclick="router('research')" class="hover:text-brand-blue">Dissertation Support</button></li>
+                    <li><button onclick="router('business')" class="hover:text-brand-blue">Business Analysis</button></li>
+                    <li><button onclick="router('data')" class="hover:text-brand-blue">Data Science</button></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-6 uppercase tracking-widest text-xs">Contact</h4>
+                <ul class="space-y-3">
+                    <li class="flex items-center gap-3"><i class="ph-fill ph-envelope text-brand-blue"></i> oladeji.lawrence@gmail.com</li>
+                    <li class="flex items-center gap-3"><i class="ph-fill ph-phone text-brand-blue"></i> +234 903 881 9790</li>
+                    <li class="flex items-center gap-3"><i class="ph-fill ph-map-pin text-brand-blue"></i> Lagos, Nigeria</li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-zinc-900 mt-16 pt-8 text-center text-xs">
+            &copy; 2025 Stechie Lab. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. DATA CONTENT ---
+        
+        // Research Dynamic Content
+        const researchData = {
+            phd: {
+                title: "PhD Dissertation Support",
+                price: "₦429,000",
+                desc: "End-to-end guidance for doctoral candidates focusing on novelty and rigor.",
+                list: ["Topic Vetting & Novelty Check", "Systematic Literature Review (SLR)", "Methodology Defense (Research Onion)", "Analysis (SPSS/NVivo) & Discussion"],
+                transform: "From overwhelmed candidate → <strong>Published Doctor.</strong>"
+            },
+            msc: {
+                title: "MSc Project Guidance",
+                price: "₦250,000",
+                desc: "Fast-tracked support for Masters students to meet submission deadlines.",
+                list: ["Proposal Approval (Chapter 1)", "Instrument Design (Questionnaire)", "Data Analysis & Interpretation", "Plagiarism Reduction (<10%)"],
+                transform: "From stuck on Chapter 1 → <strong>Graduating with Distinction.</strong>"
+            },
+            prop: {
+                title: "Research Proposal",
+                price: "₦50,000",
+                desc: "Get your topic approved instantly with a watertight proposal.",
+                list: ["Problem Statement Definition", "Research Gap Identification", "Conceptual Framework Design", "1-Week Turnaround"],
+                transform: "From rejection → <strong>Immediate Approval.</strong>"
+            }
+        };
+
+        const pages = {
+            // === HOME ===
+            home: `
+                <section class="relative min-h-[90vh] flex items-center justify-center bg-brand-dark overflow-hidden">
+                    <div class="absolute inset-0 bg-grid-pattern opacity-30 z-0"></div>
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-96 bg-brand-blue/20 blur-[120px] rounded-full z-0 pointer-events-none"></div>
+                    <div class="max-w-7xl mx-auto px-6 relative z-30 w-full grid lg:grid-cols-2 gap-16 items-center pt-12">
+                        <div class="visible-force text-left">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded border border-brand-blue/30 bg-brand-blue/10 text-brand-blue text-xs font-mono font-bold uppercase tracking-wide mb-6">
+                                <span class="w-2 h-2 rounded-full bg-brand-blue animate-pulse"></span> Premium Analytics
+                            </div>
+                            <h1 class="font-mono text-5xl lg:text-7xl font-bold text-white leading-tight mb-6">
+                                Decoding Data. <br>
+                                <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-blue to-brand-cyan">Empowering Research.</span>
+                            </h1>
+                            <p class="text-lg text-slate-400 mb-10 max-w-lg leading-relaxed">
+                                Experience clinical precision in research support and high-end data training. We don't just teach tools; we build careers.
+                            </p>
+                            <div class="flex flex-wrap gap-4">
+                                <button onclick="router('research')" class="bg-brand-blue text-white px-8 py-4 rounded font-bold hover:bg-blue-600 transition-all shadow-lg shadow-blue-900/20">Start Research</button>
+                                <button onclick="router('business')" class="border border-slate-700 text-white px-8 py-4 rounded font-bold hover:bg-white hover:text-black transition-all">Explore Training</button>
+                            </div>
+                        </div>
+                        <div class="relative hidden lg:block z-30 animate-float">
+                            <div class="bg-brand-card border border-slate-800 rounded-xl p-6 shadow-2xl">
+                                <div class="flex items-center gap-2 mb-6 border-b border-slate-800 pb-4">
+                                    <div class="w-3 h-3 rounded-full bg-red-500"></div><div class="w-3 h-3 rounded-full bg-yellow-500"></div><div class="w-3 h-3 rounded-full bg-green-500"></div>
+                                    <div class="ml-auto text-xs font-mono text-slate-500">status: optimal</div>
+                                </div>
+                                <div class="space-y-4">
+                                    <div class="flex items-end gap-2 h-40 border-b border-slate-800 pb-2">
+                                        <div class="w-1/5 bg-brand-blue/20 h-[40%] rounded-t"></div>
+                                        <div class="w-1/5 bg-brand-blue/40 h-[70%] rounded-t"></div>
+                                        <div class="w-1/5 bg-brand-blue h-[50%] rounded-t"></div>
+                                        <div class="w-1/5 bg-brand-cyan/60 h-[80%] rounded-t"></div>
+                                        <div class="w-1/5 bg-brand-cyan h-[60%] rounded-t"></div>
+                                    </div>
+                                    <div class="flex justify-between text-xs font-mono text-slate-500"><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span><span>Q5</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section class="py-24 bg-black">
+                    <div class="max-w-7xl mx-auto px-6">
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <div onclick="router('research')" class="group bg-brand-card border border-slate-800 p-8 rounded-xl cursor-pointer hover:border-brand-blue transition-all">
+                                <i class="ph-duotone ph-graduation-cap text-4xl text-brand-blue mb-6 block"></i>
+                                <h3 class="font-mono text-xl font-bold text-white mb-2">Research Support</h3>
+                                <p class="text-sm text-slate-400 mb-8">PhD, MSc & Proposal guidance. Rigorous methodology defense.</p>
+                                <div class="text-xs font-bold text-brand-blue uppercase tracking-wider flex items-center gap-2">View Services <i class="ph-bold ph-arrow-right"></i></div>
+                            </div>
+                            <div onclick="router('business')" class="group bg-brand-card border border-slate-800 p-8 rounded-xl cursor-pointer hover:border-brand-cyan transition-all">
+                                <i class="ph-duotone ph-strategy text-4xl text-brand-cyan mb-6 block"></i>
+                                <h3 class="font-mono text-xl font-bold text-white mb-2">Business Analytics</h3>
+                                <p class="text-sm text-slate-400 mb-8">BPMN, Agile, Scrum, and Stakeholder Management.</p>
+                                <div class="text-xs font-bold text-brand-cyan uppercase tracking-wider flex items-center gap-2">View Curriculum <i class="ph-bold ph-arrow-right"></i></div>
+                            </div>
+                            <div onclick="router('data')" class="group bg-brand-card border border-slate-800 p-8 rounded-xl cursor-pointer hover:border-brand-purple transition-all">
+                                <i class="ph-duotone ph-database text-4xl text-brand-purple mb-6 block"></i>
+                                <h3 class="font-mono text-xl font-bold text-white mb-2">Data Analysis</h3>
+                                <p class="text-sm text-slate-400 mb-8">Quantitative (SPSS) & Qualitative (NVivo). Cleaning to Viz.</p>
+                                <div class="text-xs font-bold text-brand-purple uppercase tracking-wider flex items-center gap-2">Start Learning <i class="ph-bold ph-arrow-right"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `,
+
+            // === RESEARCH ===
+            research: `
+                <div class="bg-brand-dark min-h-screen">
+                    <section class="pt-32 pb-16 px-6 text-center bg-grid-pattern border-b border-slate-800">
+                        <h1 class="font-mono text-4xl md:text-6xl font-bold text-white mb-6">Research <span class="text-brand-blue">Architecture.</span></h1>
+                        <p class="text-slate-400 max-w-2xl mx-auto text-lg">Rigorous academic support from conceptualization to defense.</p>
+                    </section>
+
+                    <section class="max-w-7xl mx-auto px-6 py-16 grid lg:grid-cols-12 gap-16">
+                        <!-- Left: Dynamic Content -->
+                        <div class="lg:col-span-7">
+                            <!-- Toggles -->
+                            <div class="flex flex-wrap gap-4 mb-10 border-b border-slate-800 pb-6">
+                                <button onclick="updateResearch('phd')" class="px-6 py-2 bg-brand-blue text-white font-bold rounded-full hover:opacity-90 transition-all">PhD Support</button>
+                                <button onclick="updateResearch('msc')" class="px-6 py-2 border border-slate-600 text-slate-400 font-bold rounded-full hover:text-white hover:border-white transition-all">MSc Project</button>
+                                <button onclick="updateResearch('prop')" class="px-6 py-2 border border-slate-600 text-slate-400 font-bold rounded-full hover:text-white hover:border-white transition-all">Proposal</button>
+                            </div>
+
+                            <!-- Dynamic Area -->
+                            <div id="res-content" class="animate-fade-in">
+                                <h2 class="text-3xl font-mono font-bold text-white mb-4" id="res-title">PhD Dissertation Support</h2>
+                                <p class="text-lg text-slate-400 mb-8" id="res-desc">End-to-end guidance for doctoral candidates focusing on novelty and rigor.</p>
+                                
+                                <div class="space-y-4 mb-10" id="res-list">
+                                    <!-- JS injects list here -->
+                                </div>
+
+                                <!-- Transformation Box -->
+                                <div class="bg-brand-card border border-brand-blue/30 p-6 rounded-xl mb-8">
+                                    <div class="text-xs text-brand-blue uppercase font-bold mb-2">The Transformation</div>
+                                    <div class="text-white text-lg" id="res-transform">From overwhelmed candidate → <strong>Published Doctor.</strong></div>
+                                </div>
+
+                                <div class="p-6 border border-slate-800 rounded-xl flex justify-between items-center bg-black">
+                                    <div>
+                                        <div class="text-xs text-slate-500 uppercase">Estimated Investment</div>
+                                        <div class="text-3xl font-mono font-bold text-white" id="res-price">₦429,000</div>
+                                    </div>
+                                    <button onclick="scrollToForm()" class="bg-brand-blue text-white px-8 py-3 rounded font-bold">Start Now</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Quiz -->
+                        <div class="lg:col-span-5">
+                            <div class="bg-brand-card border border-slate-800 p-8 rounded-xl sticky top-24">
+                                <h3 class="font-mono text-xl font-bold text-white mb-2">Methodology Check</h3>
+                                <p class="text-xs text-slate-500 mb-6">Question <span id="q-idx-res">1</span>/5</p>
+                                <div id="quiz-ui-res">
+                                    <p id="q-text-res" class="text-slate-300 font-medium mb-6 min-h-[60px]">...</p>
+                                    <div class="space-y-3" id="opts-res"></div>
+                                </div>
+                                <div id="quiz-end-res" class="hidden text-center">
+                                    <div class="w-32 h-32 mx-auto mb-4"><canvas id="chart-res"></canvas></div>
+                                    <div class="font-bold text-xl text-brand-blue" id="score-res"></div>
+                                    <p class="text-slate-500 text-sm mt-2">We can help you reach 100%.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <section id="form-target" class="bg-brand-card py-16 border-t border-slate-800">
+                        <div class="max-w-3xl mx-auto px-6">
+                             <iframe class="w-full h-[500px] bg-transparent rounded-xl" src="https://airtable.com/embed/applxtlyMBLwM1qS7/pag9Qutg41KJNklg9/form" frameborder="0" onmousewheel=""></iframe>
+                        </div>
+                    </section>
+                </div>
+            `,
+
+            // === BUSINESS ANALYTICS ===
+            business: `
+                <div class="bg-brand-dark min-h-screen">
+                    <section class="pt-32 pb-16 px-6 text-center bg-grid-pattern border-b border-slate-800">
+                        <h1 class="font-mono text-4xl md:text-6xl font-bold text-white mb-6">Business <span class="text-brand-cyan">Intelligence.</span></h1>
+                        <p class="text-slate-400 max-w-2xl mx-auto text-lg">Bridge the gap between IT and Business. Master BPMN, Agile, and Stakeholder Management.</p>
+                    </section>
+
+                    <section class="max-w-7xl mx-auto px-6 py-16 grid lg:grid-cols-12 gap-16">
+                        <div class="lg:col-span-7 space-y-10">
+                            
+                            <!-- Transformation -->
+                            <div class="bg-brand-card border-l-4 border-brand-cyan p-6 rounded-r-xl">
+                                <h3 class="font-bold text-white mb-1">The Transformation</h3>
+                                <p class="text-slate-400">From administrative support → <strong class="text-brand-cyan">Strategic Decision Maker.</strong></p>
+                            </div>
+
+                            <!-- Core Skills Grid -->
+                            <div>
+                                <h2 class="font-mono text-2xl font-bold text-white mb-6">Core Competencies</h2>
+                                <div class="grid md:grid-cols-2 gap-6">
+                                    <div class="bg-brand-card p-6 rounded-xl border border-slate-800">
+                                        <div class="text-brand-cyan mb-3"><i class="ph-bold ph-arrows-split text-3xl"></i></div>
+                                        <h4 class="font-bold text-white">Process Modeling</h4>
+                                        <p class="text-sm text-slate-400 mt-2">Visualizing workflows using <strong>BPMN</strong> to optimize business efficiency.</p>
+                                    </div>
+                                    <div class="bg-brand-card p-6 rounded-xl border border-slate-800">
+                                        <div class="text-brand-cyan mb-3"><i class="ph-bold ph-kanban text-3xl"></i></div>
+                                        <h4 class="font-bold text-white">Project Management</h4>
+                                        <p class="text-sm text-slate-400 mt-2">methodologies like <strong>Agile, Scrum & Kanban</strong> to manage delivery.</p>
+                                    </div>
+                                    <div class="bg-brand-card p-6 rounded-xl border border-slate-800">
+                                        <div class="text-brand-cyan mb-3"><i class="ph-bold ph-users-three text-3xl"></i></div>
+                                        <h4 class="font-bold text-white">Stakeholder Mgmt</h4>
+                                        <p class="text-sm text-slate-400 mt-2">Elicitation, communication, and managing expectations across teams.</p>
+                                    </div>
+                                    <div class="bg-brand-card p-6 rounded-xl border border-slate-800">
+                                        <div class="text-brand-cyan mb-3"><i class="ph-bold ph-lightbulb text-3xl"></i></div>
+                                        <h4 class="font-bold text-white">Critical Thinking</h4>
+                                        <p class="text-sm text-slate-400 mt-2">Evaluating business needs and distinguishing valuable requirements.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tech Stack -->
+                            <div>
+                                <h2 class="font-mono text-2xl font-bold text-white mb-6">Technical Stack</h2>
+                                <div class="grid grid-cols-4 gap-4 text-center">
+                                    <div class="p-4 bg-brand-card rounded border border-slate-800"><i class="ph-bold ph-database text-3xl text-slate-300"></i><div class="text-xs mt-2 text-slate-500 font-bold">SQL</div></div>
+                                    <div class="p-4 bg-brand-card rounded border border-slate-800"><i class="ph-bold ph-table text-3xl text-green-500"></i><div class="text-xs mt-2 text-slate-500 font-bold">Excel</div></div>
+                                    <div class="p-4 bg-brand-card rounded border border-slate-800"><i class="ph-bold ph-chart-bar text-3xl text-yellow-500"></i><div class="text-xs mt-2 text-slate-500 font-bold">PowerBI</div></div>
+                                    <div class="p-4 bg-brand-card rounded border border-slate-800"><i class="ph-bold ph-check-square text-3xl text-blue-500"></i><div class="text-xs mt-2 text-slate-500 font-bold">Jira</div></div>
+                                </div>
+                            </div>
+
+                            <!-- Price -->
+                             <div class="p-6 bg-black text-white rounded-xl border border-slate-800 flex justify-between items-center">
+                                <div>
+                                    <div class="text-xs text-slate-500 uppercase">Tuition Fee</div>
+                                    <div class="text-3xl font-mono font-bold text-brand-cyan">₦400k - ₦599k</div>
+                                </div>
+                                <button onclick="scrollToForm()" class="bg-brand-cyan text-black px-6 py-2 rounded font-bold">Enroll Now</button>
+                            </div>
+                        </div>
+
+                         <!-- Quiz -->
+                         <div class="lg:col-span-5">
+                            <div class="bg-brand-card border border-slate-800 p-8 rounded-xl sticky top-24">
+                                <h3 class="font-mono text-xl font-bold text-white mb-2">BA Skill Check</h3>
+                                <p class="text-xs text-slate-500 mb-6">Question <span id="q-idx-biz">1</span>/5</p>
+                                <div id="quiz-ui-biz">
+                                    <p id="q-text-biz" class="text-slate-300 mb-6 min-h-[60px]">Loading...</p>
+                                    <div class="space-y-3" id="opts-biz"></div>
+                                </div>
+                                <div id="quiz-end-biz" class="hidden text-center">
+                                    <div class="w-32 h-32 mx-auto mb-4"><canvas id="chart-biz"></canvas></div>
+                                    <div class="font-bold text-xl text-brand-cyan" id="score-biz"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <section id="form-target" class="bg-brand-card py-16 border-t border-slate-800">
+                        <div class="max-w-3xl mx-auto px-6">
+                             <iframe class="w-full h-[500px] bg-transparent rounded-xl" src="https://airtable.com/embed/applxtlyMBLwM1qS7/pag9Qutg41KJNklg9/form" frameborder="0" onmousewheel=""></iframe>
+                        </div>
+                    </section>
+                </div>
+            `,
+
+            // === DATA ANALYSIS ===
+            data: `
+                <div class="bg-brand-dark min-h-screen">
+                    <section class="pt-32 pb-16 px-6 text-center bg-grid-pattern border-b border-slate-800">
+                        <h1 class="font-mono text-4xl md:text-6xl font-bold text-white mb-6">Master <span class="text-brand-purple">Raw Data.</span></h1>
+                        <p class="text-slate-400 max-w-2xl mx-auto text-lg">From cleaning messy datasets to predictive modeling. Quantitative & Qualitative.</p>
+                    </section>
+
+                    <section class="max-w-7xl mx-auto px-6 py-16 grid lg:grid-cols-12 gap-16">
+                        <div class="lg:col-span-7 space-y-8">
+                            
+                            <!-- Transformation -->
+                            <div class="bg-brand-card border-l-4 border-brand-purple p-6 rounded-r-xl">
+                                <h3 class="font-bold text-white mb-1">The Transformation</h3>
+                                <p class="text-slate-400">From spreadsheet novice → <strong class="text-brand-purple">Data Scientist building models.</strong></p>
+                            </div>
+
+                            <!-- Curriculum List -->
+                            <div>
+                                <h2 class="font-mono text-2xl font-bold text-white mb-6">Curriculum Modules</h2>
+                                <div class="space-y-4">
+                                    <div class="p-5 border border-slate-800 rounded-xl bg-brand-card hover:border-brand-purple transition-colors">
+                                        <h4 class="font-bold text-white mb-1">1. Foundations & Cleaning</h4>
+                                        <p class="text-sm text-slate-400">Intro to Analysis, Ethics, and Data Cleaning (handling nulls/duplicates).</p>
+                                    </div>
+                                    <div class="p-5 border border-slate-800 rounded-xl bg-brand-card hover:border-brand-purple transition-colors">
+                                        <h4 class="font-bold text-white mb-1">2. Quantitative Analysis</h4>
+                                        <p class="text-sm text-slate-400">Basic Statistical Methods (T-test, ANOVA, Regression) using SPSS & Python.</p>
+                                    </div>
+                                    <div class="p-5 border border-slate-800 rounded-xl bg-brand-card hover:border-brand-purple transition-colors">
+                                        <h4 class="font-bold text-white mb-1">3. Qualitative Analysis</h4>
+                                        <p class="text-sm text-slate-400">Thematic coding and sentiment analysis using NVivo.</p>
+                                    </div>
+                                    <div class="p-5 border border-slate-800 rounded-xl bg-brand-card hover:border-brand-purple transition-colors">
+                                        <h4 class="font-bold text-white mb-1">4. Visualization & Interpretation</h4>
+                                        <p class="text-sm text-slate-400">Effective presentation techniques and drawing conclusions from data.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                             <!-- Tech Stack -->
+                            <div>
+                                <h2 class="font-mono text-2xl font-bold text-white mb-6">Tools We Teach</h2>
+                                <div class="grid grid-cols-4 gap-4 text-center">
+                                    <div class="p-3 rounded bg-slate-900 border border-slate-800"><i class="ph-bold ph-code text-2xl text-yellow-500"></i><div class="text-[10px] mt-1 text-white">Python or R or STAT</div></div>
+                                    <div class="p-3 rounded bg-slate-900 border border-slate-800"><i class="ph-bold ph-function text-2xl text-blue-500"></i><div class="text-[10px] mt-1 text-white">SPSS</div></div>
+                                    <div class="p-3 rounded bg-slate-900 border border-slate-800"><i class="ph-bold ph-quotes text-2xl text-green-500"></i><div class="text-[10px] mt-1 text-white">NVivo or Excel</div></div>
+                                    <div class="p-3 rounded bg-slate-900 border border-slate-800"><i class="ph-bold ph-graph text-2xl text-purple-500"></i><div class="text-[10px] mt-1 text-white">Microsoft Excel</div></div>
+                                </div>
+                            </div>
+
+                             <div class="mt-6 flex items-center justify-between p-6 bg-black rounded-xl border border-slate-800">
+                                <div>
+                                    <div class="text-xs text-slate-500 uppercase">Tuition</div>
+                                    <div class="text-3xl font-mono font-bold text-brand-purple">₦100k - ₦249k</div>
+                                </div>
+                                <button onclick="scrollToForm()" class="bg-brand-purple text-white px-8 py-3 rounded font-bold">Start Learning</button>
+                            </div>
+                        </div>
+
+                        <!-- Quiz -->
+                        <div class="lg:col-span-5">
+                             <div class="bg-brand-card border border-slate-800 p-8 rounded-xl sticky top-24">
+                                <h3 class="font-mono text-xl font-bold text-white mb-2">Logic Check</h3>
+                                <p class="text-xs text-slate-500 mb-6">Question <span id="q-idx-data">1</span>/5</p>
+                                <div id="quiz-ui-data">
+                                    <p id="q-text-data" class="text-slate-300 mb-6 min-h-[60px]">Loading...</p>
+                                    <div class="space-y-3" id="opts-data"></div>
+                                </div>
+                                <div id="quiz-end-data" class="hidden text-center">
+                                    <div class="w-32 h-32 mx-auto mb-4"><canvas id="chart-data"></canvas></div>
+                                    <div class="font-bold text-xl text-brand-purple" id="score-data"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                     <section id="form-target" class="bg-brand-card py-16 border-t border-slate-800">
+                        <div class="max-w-3xl mx-auto px-6">
+                             <iframe class="w-full h-[500px] bg-transparent rounded-xl" src="https://airtable.com/embed/applxtlyMBLwM1qS7/pag9Qutg41KJNklg9/form" frameborder="0" onmousewheel=""></iframe>
+                        </div>
+                    </section>
+                </div>
+            `,
+
+            // === JOB DOCS ===
+            job: `
+                <div class="bg-brand-dark min-h-screen">
+                     <section class="pt-32 pb-16 px-6 text-center bg-grid-pattern border-b border-slate-800">
+                        <h1 class="font-mono text-4xl md:text-6xl font-bold text-white mb-6">Career <span class="text-green-500">Excellence.</span></h1>
+                        <p class="text-slate-400 max-w-2xl mx-auto text-lg">ATS-Optimized CVs, Essays, and Proposals. We build documents that get you hired.</p>
+                    </section>
+                    <section class="max-w-7xl mx-auto px-6 py-16 grid lg:grid-cols-12 gap-16 items-start">
+                        <div class="lg:col-span-7">
+                            <div class="bg-brand-card border border-slate-800 p-8 rounded-xl">
+                                <h3 class="font-mono text-xl font-bold text-white mb-6">Package Estimator</h3>
+                                <div class="space-y-4">
+                                    <label class="flex items-center justify-between p-4 border border-slate-700 rounded cursor-pointer hover:border-green-500 bg-slate-900/50">
+                                        <div class="flex items-center gap-4">
+                                            <input type="checkbox" class="w-5 h-5 accent-green-500" onchange="calcJob(this, 50000)">
+                                            <span class="font-bold text-white">Professional CV</span>
+                                        </div>
+                                        <span class="text-green-500 font-mono">₦50,000</span>
+                                    </label>
+                                    <label class="flex items-center justify-between p-4 border border-slate-700 rounded cursor-pointer hover:border-green-500 bg-slate-900/50">
+                                        <div class="flex items-center gap-4">
+                                            <input type="checkbox" class="w-5 h-5 accent-green-500" onchange="calcJob(this, 30000)">
+                                            <span class="font-bold text-white">Cover Letter</span>
+                                        </div>
+                                        <span class="text-green-500 font-mono">₦30,000</span>
+                                    </label>
+                                    <label class="flex items-center justify-between p-4 border border-slate-700 rounded cursor-pointer hover:border-green-500 bg-slate-900/50">
+                                        <div class="flex items-center gap-4">
+                                            <input type="checkbox" class="w-5 h-5 accent-green-500" onchange="calcJob(this, 100000)">
+                                            <span class="font-bold text-white">Full App Support</span>
+                                        </div>
+                                        <span class="text-green-500 font-mono">₦100,000</span>
+                                    </label>
+                                </div>
+                                <div class="mt-8 flex justify-between items-center bg-black p-4 rounded">
+                                    <span class="text-slate-500">Total Estimate</span>
+                                    <span class="text-3xl font-mono font-bold text-white" id="job-total">₦0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-5 space-y-8">
+                             <div class="bg-brand-card p-8 rounded-xl border border-slate-800">
+                                <h3 class="font-bold text-white mb-4">Why Stechie Lab?</h3>
+                                <ul class="space-y-3 text-sm text-slate-400">
+                                    <li class="flex gap-2 items-center"><i class="ph-fill ph-check-circle text-green-500"></i> 98% Interview Rate</li>
+                                    <li class="flex gap-2 items-center"><i class="ph-fill ph-check-circle text-green-500"></i> Keyword Optimization</li>
+                                    <li class="flex gap-2 items-center"><i class="ph-fill ph-check-circle text-green-500"></i> Modern Formatting</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+                     <section id="form-target" class="bg-brand-card py-16 border-t border-slate-800">
+                        <div class="max-w-3xl mx-auto px-6">
+                             <iframe class="w-full h-[500px] bg-transparent rounded-xl" src="https://airtable.com/embed/applxtlyMBLwM1qS7/pag9Qutg41KJNklg9/form" frameborder="0" onmousewheel=""></iframe>
+                        </div>
+                    </section>
+                </div>
+            `
+        };
+
+        // --- 2. LOGIC ENGINE ---
+        
+        // Router
+        function router(view) {
+            document.getElementById('app-root').innerHTML = pages[view];
+            window.scrollTo(0,0);
+            
+            // Init Visuals
+            if (typeof AOS !== 'undefined') AOS.refresh();
+
+            // Init Page Specifics
+            if (view === 'research') {
+                updateResearch('phd'); // Default content
+                initQuiz('res');
+            }
+            if (view === 'business') initQuiz('biz');
+            if (view === 'data') initQuiz('data');
+        }
+
+        // Research Toggle Logic
+        function updateResearch(type) {
+            const d = researchData[type];
+            // Populate Text
+            document.getElementById('res-title').innerText = d.title;
+            document.getElementById('res-desc').innerText = d.desc;
+            document.getElementById('res-price').innerText = d.price;
+            document.getElementById('res-transform').innerHTML = d.transform;
+            
+            // Populate List
+            const listHtml = d.list.map(item => `
+                <div class="flex items-start gap-3">
+                    <div class="mt-1 w-5 h-5 rounded-full bg-brand-blue/20 flex items-center justify-center text-brand-blue"><i class="ph-bold ph-check text-xs"></i></div>
+                    <span class="text-slate-300">${item}</span>
+                </div>
+            `).join('');
+            document.getElementById('res-list').innerHTML = listHtml;
+        }
+
+        function scrollToForm() {
+            document.getElementById('form-target')?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Job Calculator
+        let jobSum = 0;
+        function calcJob(el, val) {
+            if(el.checked) jobSum += val;
+            else jobSum -= val;
+            document.getElementById('job-total').innerText = "₦" + jobSum.toLocaleString();
+        }
+
+        // Quiz Data
+        const qData = {
+            res: [
+                {q:"Goal of Lit Review?",o:["Summarize","Identify Gaps","Fill pages"],a:1},
+                {q:"Quantitative uses...",o:["Surveys","Interviews","Focus Groups"],a:0},
+                {q:"Null Hypothesis...",o:["No relationship","Relationship","Bad data"],a:0},
+                {q:"APA 7th is...",o:["Citation","Code","Software"],a:0},
+                {q:"Reliability...",o:["Consistency","Accuracy","Truth"],a:0}
+            ],
+            biz: [
+                {q:"BPMN is used for?",o:["Coding","Process Modeling","Accounting"],a:1},
+                {q:"Agile methodology favors...",o:["Documentation","Interaction","Contracts"],a:1},
+                {q:"Stakeholder Mgmt involves?",o:["Ignoring","Engaging","Testing"],a:1},
+                {q:"User Stories define?",o:["Requirements","Database","Budget"],a:0},
+                {q:"Critical thinking is...",o:["Evaluating logic","Coding fast","Guessing"],a:0}
+            ],
+            data: [
+                {q:"Data Cleaning fixes?",o:["Nulls/Duplicates","Hardware","Network"],a:0},
+                {q:"Qualitative data is...",o:["Numbers","Descriptive","Binary"],a:1},
+                {q:"Visualizing data helps?",o:["Hide info","Present insights","Delete data"],a:1},
+                {q:"SQL is used for?",o:["Databases","Web Design","Games"],a:0},
+                {q:"Correlation implies...",o:["Causation","Relationship","Error"],a:1}
+            ]
+        };
+        
+        let currQ = {};
+        function initQuiz(t) { currQ={t,i:0,s:0}; renderQ(); }
+        function renderQ() {
+            const d = qData[currQ.t][currQ.i];
+            document.getElementById(`q-idx-${currQ.t}`).innerText = currQ.i+1;
+            document.getElementById(`q-text-${currQ.t}`).innerText = d.q;
+            document.getElementById(`opts-${currQ.t}`).innerHTML = d.o.map((o,i)=>`<button onclick="ansQ(${i})" class="w-full text-left p-3 border border-slate-700 rounded hover:bg-slate-800 text-slate-300 text-sm transition-all">${o}</button>`).join('');
+        }
+        function ansQ(a) {
+            if(a===qData[currQ.t][currQ.i].a) currQ.s++;
+            if(currQ.i<4) { currQ.i++; renderQ(); } else { endQ(); }
+        }
+        function endQ() {
+            document.getElementById(`quiz-ui-${currQ.t}`).classList.add('hidden');
+            document.getElementById(`quiz-end-${currQ.t}`).classList.remove('hidden');
+            
+            // Color mapping
+            const colors = {res:'#3B82F6', biz:'#06B6D4', data:'#A855F7'};
+            document.getElementById(`score-${currQ.t}`).innerText = `${(currQ.s/5)*100}%`;
+            
+            // Destroy old chart if exists (handled by innerHTML replacment mostly, but good practice)
+            new Chart(document.getElementById(`chart-${currQ.t}`), {
+                type:'doughnut', 
+                data:{labels:['Correct','Incorrect'],datasets:[{data:[currQ.s,5-currQ.s],backgroundColor:[colors[currQ.t],'#334155'],borderWidth:0}]},
+                options:{cutout:'75%',plugins:{legend:{display:false}}}
+            });
+        }
+
+        // INITIALIZE
+        AOS.init();
+        router('home');
+    </script>
+</body>
+</html>
